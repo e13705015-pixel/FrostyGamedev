@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>SPEED RUSH v1.4.1</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+        body { font-family: 'Arial', sans-serif; background: #0a0a1a; overflow: hidden; height: 100vh; display: flex; justify-content: center; align-items: center; touch-action: none; }
+        #menu { width: 100%; max-width: 400px; padding: 20px; text-align: center; display: none; max-height: 100vh; overflow-y: auto; }
+        #menu::-webkit-scrollbar { width: 4px; }
+        #menu::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 4px; }
+        .title { font-size: 42px; font-weight: 900; color: #ffd700; text-shadow: 0 0 30px rgba(255,215,0,0.3); margin-bottom: 5px; letter-spacing: 2px; }
+        .version { color: rgba(255,255,255,0.15); font-size: 12px; letter-spacing: 2px; margin-bottom: 10px; }
+        .subtitle { color: rgba(255,255,255,0.2); font-size: 14px; letter-spacing: 4px; margin-bottom: 20px; }
+        .balance { color: #ffd700; font-size: 20px; font-weight: 700; margin-bottom: 15px; background: rgba(255,215,0,0.05); padding: 8px; border-radius: 8px; border: 1px solid rgba(255,215,0,0.05); }
+        .menu-btn { width: 100%; padding: 14px; margin: 5px 0; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; color: #fff; background: rgba(255,255,255,0.05); backdrop-filter: blur(10px); border: 1px solid rgba(255,255,255,0.05); cursor: pointer; transition: all 0.2s; letter-spacing: 1px; }
+        .menu-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.1); }
+        .menu-btn.play { background: rgba(79,195,247,0.2); border-color: rgba(79,195,247,0.3); color: #4fc3f7; }
+        .menu-btn.garage { background: rgba(255,152,0,0.2); border-color: rgba(255,152,0,0.3); color: #ff9800; }
+        .menu-btn.records { background: rgba(255,215,0,0.1); border-color: rgba(255,215,0,0.2); color: #ffd700; }
+        .menu-btn.settings { background: rgba(76,175,80,0.1); border-color: rgba(76,175,80,0.2); color: #4caf50; }
+        .menu-btn.achievements { background: rgba(156,39,176,0.1); border-color: rgba(156,39,176,0.2); color: #ab47bc; }
+        .menu-btn.news { background: rgba(33,150,243,0.1); border-color: rgba(33,150,243,0.2); color: #42a5f5; }
+        .settings-panel { display: none; margin-top: 10px; padding: 15px; background: rgba(255,255,255,0.03); border-radius: 12px; border: 1px solid rgba(255,255,255,0.05); max-height: 70vh; overflow-y: auto; }
+        .settings-panel.active { display: block; }
+        .back-btn { margin-top: 12px; padding: 10px 30px; border: none; border-radius: 8px; background: rgba(255,255,255,0.05); color: rgba(255,255,255,0.3); font-size: 14px; cursor: pointer; border: 1px solid rgba(255,255,255,0.05); }
+        .back-btn:active { transform: scale(0.95); background: rgba(255,255,255,0.1); }
+        .car-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 12px; margin: 5px 0; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.6); }
+        .car-item.owned { border-color: rgba(255,215,0,0.2); background: rgba(255,215,0,0.05); }
+        .car-item .name { font-weight: 700; font-size: 14px; color: #fff; }
+        .car-item .price { font-size: 13px; color: #ffd700; }
+        .car-item .status { font-size: 12px; color: #4caf50; }
+        .car-item .btn-buy { padding: 4px 12px; border: none; border-radius: 6px; background: #ffd700; color: #000; font-weight: 700; cursor: pointer; font-size: 12px; }
+        .car-item .btn-buy:active { transform: scale(0.95); }
+        .car-item .btn-select { padding: 4px 12px; border: none; border-radius: 6px; background: #4fc3f7; color: #000; font-weight: 700; cursor: pointer; font-size: 12px; }
+        .car-item .btn-select:active { transform: scale(0.95); }
+        .car-item .ability { font-size: 11px; color: rgba(255,255,255,0.3); margin-top: 2px; }
+        .achievement-item { display: flex; align-items: center; gap: 12px; padding: 8px 12px; margin: 4px 0; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); text-align: left; color: rgba(255,255,255,0.3); }
+        .achievement-item.unlocked { color: #fff; border-color: rgba(255,215,0,0.2); background: rgba(255,215,0,0.05); }
+        .achievement-item .icon { font-size: 20px; }
+        .achievement-item .name { font-weight: 700; font-size: 14px; }
+        .achievement-item .desc { font-size: 11px; opacity: 0.5; }
+        .news-item { text-align: left; padding: 10px 12px; margin: 6px 0; background: rgba(255,255,255,0.03); border-radius: 8px; border: 1px solid rgba(255,255,255,0.05); color: rgba(255,255,255,0.6); }
+        .news-item .date { color: rgba(255,255,255,0.2); font-size: 11px; }
+        .news-item .title { color: #fff; font-weight: 700; font-size: 15px; margin: 4px 0; }
+        .news-item .desc { font-size: 13px; }
+        .footer { position: fixed; bottom: 15px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.05); font-size: 11px; letter-spacing: 2px; }
+        #game-container { display: none; width: 100vw; height: 100vh; position: fixed; top: 0; left: 0; background: #0a0a1a; }
+        #game-container canvas { display: block; width: 100vw; height: 100vh; }
+        #hud { position: absolute; top: 15px; left: 15px; right: 15px; display: flex; justify-content: space-between; color: #fff; font-family: Arial; font-size: 18px; text-shadow: 0 2px 10px rgba(0,0,0,0.8); pointer-events: none; z-index: 10; }
+        #hud .score { color: #ffd700; }
+        #hud .pause-btn { pointer-events: auto; cursor: pointer; background: rgba(255,255,255,0.05); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); font-size: 16px; }
+        #hud .pause-btn:active { transform: scale(0.9); }
+        #hud .ability-btn { pointer-events: auto; cursor: pointer; background: rgba(255,255,255,0.05); padding: 4px 12px; border-radius: 6px; border: 1px solid rgba(255,255,255,0.05); font-size: 16px; margin-right: 10px; }
+        #hud .ability-btn:active { transform: scale(0.9); }
+        #hud .ability-btn.ready { border-color: #4caf50; color: #4caf50; }
+        #hud .ability-btn.cooldown { border-color: #ff4444; color: #ff4444; }
+        #pause-overlay { position: absolute; inset: 0; display: none; justify-content: center; align-items: center; background: rgba(0,0,0,0.75); z-index: 15; flex-direction: column; backdrop-filter: blur(4px); }
+        #pause-overlay h1 { color: #fff; font-size: 36px; font-family: Arial; }
+        #pause-overlay p { color: rgba(255,255,255,0.3); font-size: 16px; font-family: Arial; margin: 10px 0; }
+        #pause-overlay button { padding: 12px 30px; margin: 5px; border: none; border-radius: 8px; font-size: 16px; font-weight: 700; cursor: pointer; }
+        #pause-overlay .resume { background: #4fc3f7; color: #000; }
+        #pause-overlay .menu { background: rgba(255,255,255,0.1); color: #fff; }
+        #pause-overlay button:active { transform: scale(0.95); }
+        #ready-overlay { position: absolute; inset: 0; display: none; justify-content: center; align-items: center; background: rgba(0,0,0,0.6); z-index: 12; backdrop-filter: blur(2px); }
+        #ready-overlay .text { font-family: Arial; font-size: 64px; font-weight: 900; color: #fff; text-shadow: 0 0 40px rgba(255,255,255,0.2); animation: pulse 0.8s ease-in-out infinite alternate; }
+        #ready-overlay .text.go { color: #4fc3f7; }
+        @keyframes pulse { from { transform: scale(1); opacity: 0.8; } to { transform: scale(1.1); opacity: 1; } }
+        #game-over { position: absolute; inset: 0; display: none; justify-content: center; align-items: center; background: rgba(0,0,0,0.85); z-index: 20; flex-direction: column; font-family: Arial; }
+        #game-over h1 { color: #ff4444; font-size: 48px; text-shadow: 0 0 30px rgba(255,0,0,0.3); }
+        #game-over p { color: #aaa; font-size: 20px; margin: 10px 0; }
+        #game-over .new-record { color: #ffd700; font-size: 24px; }
+        #game-over button { padding: 14px 40px; font-size: 18px; background: #4fc3f7; border: none; border-radius: 30px; color: #000; font-weight: bold; cursor: pointer; margin-top: 15px; }
+        #game-over button:active { transform: scale(0.95); }
+        #controls-hint { position: absolute; bottom: 80px; left: 0; right: 0; text-align: center; color: rgba(255,255,255,0.1); font-size: 14px; font-family: Arial; pointer-events: none; z-index: 10; }
+        #splash { position: fixed; inset: 0; background: #0a0a1a; display: flex; justify-content: center; align-items: center; z-index: 100; font-family: Arial; flex-direction: column; transition: opacity 1.5s ease; }
+        #splash .logo { font-size: 48px; font-weight: 900; color: #ffd700; text-shadow: 0 0 50px rgba(255,215,0,0.2); opacity: 0; animation: fadeInLogo 2s ease forwards; }
+        #splash .sub { font-size: 18px; color: rgba(255,255,255,0.1); letter-spacing: 4px; margin-top: 10px; opacity: 0; animation: fadeInLogo 2s ease 0.5s forwards; }
+        @keyframes fadeInLogo { from { opacity: 0; transform: scale(0.9); } to { opacity: 1; transform: scale(1); } }
+    </style>
+</head>
+<body>
+    <div id="splash">
+        <div class="logo">❄️ FROSTYGAMEDEV</div>
+        <div class="sub">presents...</div>
+    </div>
+    <div id="menu">
+        <div class="title">🏁 SPEED RUSH</div>
+        <div class="version">v1.4.1</div>
+        <div class="subtitle">FROSTYGAMEDEV</div>
+        <div class="balance">🪙 <span id="balanceDisplay">0</span> монет</div>
+        <button class="menu-btn play" id="playBtn">▶ ИГРАТЬ</button>
+        <button class="menu-btn garage" id="garageBtn">🏎️ ГАРАЖ</button>
+        <button class="menu-btn records" id="recordsBtn">🏆 РЕКОРДЫ</button>
+        <button class="menu-btn settings" id="settingsBtn">🎨 НАСТРОЙКИ</button>
+        <button class="menu-btn achievements" id="achievementsBtn">🏅 ДОСТИЖЕНИЯ</button>
+        <button class="menu-btn news" id="newsBtn">📰 НОВОСТИ</button>
+        <div class="settings-panel" id="garagePanel"><div id="garageList"></div><button class="back-btn" id="garageBackBtn">← Назад</button></div>
+        <div class="settings-panel" id="settingsPanel">
+            <div style="color: rgba(255,255,255,0.5); font-size: 14px; margin-bottom: 5px;">Цвет машины (Стандарт):</div>
+            <div class="color-options" id="colorOptions">
+                <div class="color-option red" data-color="#e74c3c"></div>
+                <div class="color-option yellow" data-color="#f1c40f"></div>
+                <div class="color-option blue" data-color="#3498db"></div>
+                <div class="color-option green" data-color="#2ecc71"></div>
+                <div class="color-option purple" data-color="#9b59b6"></div>
+                <div class="color-option orange" data-color="#e67e22"></div>
+            </div>
+            <div style="color: rgba(255,255,255,0.5); font-size: 14px; margin: 10px 0 5px;">Карта:</div>
+            <div class="map-options" id="mapOptions">
+                <div class="map-option active" data-map="day">☀️ День</div>
+                <div class="map-option" data-map="night">🌙 Ночь</div>
+                <div class="map-option" data-map="fog">🌫️ Туман</div>
+                <div class="map-option" data-map="winter">❄️ Зима</div>
+            </div>
+            <button class="back-btn" id="settingsBackBtn">← Назад</button>
+        </div>
+        <div class="settings-panel" id="recordsPanel">
+            <div class="record-display" id="recordDisplay">0</div>
+            <div class="record-label">ЛУЧШИЙ РЕЗУЛЬТАТ</div>
+            <button class="back-btn" id="recordsBackBtn">← Назад</button>
+        </div>
+        <div class="settings-panel" id="achievementsPanel"><div id="achievementList"></div><button class="back-btn" id="achievementsBackBtn">← Назад</button></div>
+        <div class="settings-panel" id="newsPanel"><div id="newsList"></div><button class="back-btn" id="newsBackBtn">← Назад</button></div>
+        <div class="footer">FrostyGamedev Production presents...</div>
+    </div>
+    <div id="game-container">
+        <div id="hud">
+            <div><div class="score">🏆 <span id="score">0</span></div></div>
+            <div style="display:flex; align-items:center;">
+                <div class="ability-btn" id="abilityBtn" style="display:none;">⏳</div>
+                <div class="pause-btn" id="pauseBtn">⏸️</div>
+            </div>
+        </div>
+        <div id="pause-overlay">
+            <h1>⏸️ ПАУЗА</h1>
+            <p>Отдохни, потом продолжим</p>
+            <button class="resume" id="resumeBtn">▶ Продолжить</button>
+            <button class="menu" id="pauseMenuBtn">🏠 В меню</button>
+        </div>
+        <div id="ready-overlay"><div class="text" id="readyText">ГОТОВ?</div></div>
+        <div id="game-over">
+            <h1>💥 GAME OVER</h1>
+            <p>Ты проехал <span id="final-score">0</span> м</p>
+            <p>Заработано 🪙 <span id="earned-coins">0</span></p>
+            <div class="new-record" id="new-record" style="display:none;">🏆 НОВЫЙ РЕКОРД! +50 🪙</div>
+            <button id="restartBtn">🔄 Играть снова</button>
+            <button id="gameOverMenuBtn" style="margin-top:10px; background:rgba(255,255,255,0.1); color:#fff; padding:10px 30px; border:none; border-radius:30px; cursor:pointer;">🏠 Меню</button>
+        </div>
+        <div id="controls-hint">👆 Веди пальцем по экрану</div>
+        <canvas id="game"></canvas>
+    </div>
+    <script>
+    // ============================================================
+    // SPEED RUSH v1.4.1 — ПОЛНАЯ РАБОЧАЯ ВЕРСИЯ
+    // ============================================================
+
+    // --- КАТСЦЕНА (ФИКС) ---
+    setTimeout(() => {
+        const splash = document.getElementById('splash');
+        splash.style.opacity = '0';
+        setTimeout(() => {
+            splash.style.display = 'none';
+            document.getElementById('menu').style.display = 'block';
+        }, 1500);
+    }, 2500);
+
+    // --- ДАННЫЕ МАШИН ---
+    const CARS = [
+        { id: 'standard', name: 'Стандарт', price: 0, color: '#4fc3f7', ability: null, desc: 'Базовая машина' },
+        { id: 'sport', name: 'Спорткар', price: 150, color: '#ff4444', ability: 'turbo', desc: '🚀 Турбо-рывок: +20 очков (40 сек)', abilityDesc: '+20 очков' },
+        { id: 'jeep', name: 'Джип', price: 200, color: '#4caf50', ability: 'offroad', desc: '🌲 Объезд по обочине (30 сек)', abilityDesc: 'Объезд' },
+        { id: 'retro', name: 'Ретро', price: 250, color: '#ffd700', ability: 'jump', desc: '🦘 Прыжок над машиной (30 сек)', abilityDesc: 'Прыжок' },
+        { id: 'tank', name: 'Танк', price: 350, color: '#78909c', ability: 'shell', desc: '💥 Снаряд (30 сек)', abilityDesc: 'Снаряд' }
+    ];
+
+    // --- СОХРАНЕНИЕ ---
+    let coins = parseInt(localStorage.getItem('coins')) || 0;
+    let bestScore = parseInt(localStorage.getItem('bestScore')) || 0;
+    let selectedCar = localStorage.getItem('selectedCar') || 'standard';
+    let ownedCars = JSON.parse(localStorage.getItem('ownedCars')) || ['standard'];
+    let carColor = localStorage.getItem('carColor') || '#4fc3f7';
+    let selectedMap = localStorage.getItem('selectedMap') || 'day';
+    let achievements = JSON.parse(localStorage.getItem('achievements')) || {
+        rookie: false, master: false, pro: false, legend: false, nightRider: false,
+        firstCar: false, rich: false
+    };
+
+    // --- ЗВУКИ ---
+    let audioCtx = null;
+    function initAudio() { if (!audioCtx) { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } }
+    function playSound(freq, dur, vol) { if (!audioCtx) return; try { const o = audioCtx.createOscillator(); const g = audioCtx.createGain(); o.type = 'sine'; o.frequency.value = freq; g.gain.value = vol || 0.06; o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + (dur || 0.1)); } catch(e) {} }
+    function playEngine() { playSound(80, 0.3, 0.04); }
+    function playScore() { playSound(880, 0.08, 0.05); }
+    function playCrash() { if (!audioCtx) return; try { const bs = audioCtx.sampleRate * 0.3; const b = audioCtx.createBuffer(1, bs, audioCtx.sampleRate); const d = b.getChannelData(0); for (let i=0; i<bs; i++) d[i] = (Math.random()*2-1)*Math.exp(-i/bs*4); const n = audioCtx.createBufferSource(); n.buffer = b; const g = audioCtx.createGain(); g.gain.value = 0.12; g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime+0.3); n.connect(g); g.connect(audioCtx.destination); n.start(); n.stop(audioCtx.currentTime+0.3); } catch(e) {} }
+    function playAbility() { playSound(1200, 0.15, 0.08); }
+
+    // --- ЭЛЕМЕНТЫ МЕНЮ ---
+    const menu = document.getElementById('menu');
+    const gameContainer = document.getElementById('game-container');
+    const canvas = document.getElementById('game');
+    const ctx = canvas.getContext('2d');
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const playBtn = document.getElementById('playBtn');
+    const garageBtn = document.getElementById('garageBtn');
+    const recordsBtn = document.getElementById('recordsBtn');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const achievementsBtn = document.getElementById('achievementsBtn');
+    const newsBtn = document.getElementById('newsBtn');
+    const garagePanel = document.getElementById('garagePanel');
+    const settingsPanel = document.getElementById('settingsPanel');
+    const recordsPanel = document.getElementById('recordsPanel');
+    const achievementsPanel = document.getElementById('achievementsPanel');
+    const newsPanel = document.getElementById('newsPanel');
+    const garageBackBtn = document.getElementById('garageBackBtn');
+    const settingsBackBtn = document.getElementById('settingsBackBtn');
+    const recordsBackBtn = document.getElementById('recordsBackBtn');
+    const achievementsBackBtn = document.getElementById('achievementsBackBtn');
+    const newsBackBtn = document.getElementById('newsBackBtn');
+    const recordDisplay = document.getElementById('recordDisplay');
+    const balanceDisplay = document.getElementById('balanceDisplay');
+    const achievementList = document.getElementById('achievementList');
+    const newsList = document.getElementById('newsList');
+    const restartBtn = document.getElementById('restartBtn');
+    const pauseMenuBtn = document.getElementById('pauseMenuBtn');
+    const resumeBtn = document.getElementById('resumeBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const pauseOverlay = document.getElementById('pause-overlay');
+    const readyOverlay = document.getElementById('ready-overlay');
+    const readyText = document.getElementById('readyText');
+    const abilityBtn = document.getElementById('abilityBtn');
+
+    balanceDisplay.textContent = coins;
+    recordDisplay.textContent = bestScore;
+
+    // --- НОВОСТИ ---
+    const newsData = [
+        { date: '26.06.2024', title: '🚗 SPEED RUSH v1.4.1', desc: 'Фикс катсцены! Теперь игра точно запускается.' },
+        { date: '26.06.2024', title: '🚗 SPEED RUSH v1.4.0', desc: 'Гараж, 5 машин со способностями, деньги и достижения!' },
+        { date: '26.06.2024', title: '🧹 SPEED RUSH v1.3.4', desc: 'Убрали режим погони. Только классика!' }
+    ];
+
+    function renderNews() {
+        let html = '';
+        newsData.forEach(n => { html += `<div class="news-item"><div class="date">${n.date}</div><div class="title">${n.title}</div><div class="desc">${n.desc}</div></div>`; });
+        newsList.innerHTML = html;
+    }
+
+    // --- ЦВЕТА (только для стандартной машины) ---
+    const colorOptions = document.querySelectorAll('#colorOptions .color-option');
+    colorOptions.forEach(el => {
+        el.addEventListener('click', () => {
+            carColor = el.dataset.color;
+            localStorage.setItem('carColor', carColor);
+            colorOptions.forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+        });
+        if (el.dataset.color === carColor) el.classList.add('active');
+    });
+
+    // --- КАРТЫ ---
+    const mapOptions = document.querySelectorAll('#mapOptions .map-option');
+    mapOptions.forEach(el => {
+        el.addEventListener('click', () => {
+            selectedMap = el.dataset.map;
+            localStorage.setItem('selectedMap', selectedMap);
+            mapOptions.forEach(c => c.classList.remove('active'));
+            el.classList.add('active');
+        });
+        if (el.dataset.map === selectedMap) el.classList.add('active');
+    });
+
+    // --- ПАНЕЛИ ---
+    garageBtn.addEventListener('click', () => {
+        garagePanel.classList.toggle('active');
+        settingsPanel.classList.remove('active');
+        recordsPanel.classList.remove('active');
+        achievementsPanel.classList.remove('active');
+        newsPanel.classList.remove('active');
+        renderGarage();
+    });
+    settingsBtn.addEventListener('click', () => {
+        settingsPanel.classList.toggle('active');
+        garagePanel.classList.remove('active');
+        recordsPanel.classList.remove('active');
+        achievementsPanel.classList.remove('active');
+        newsPanel.classList.remove('active');
+    });
+    recordsBtn.addEventListener('click', () => {
+        recordsPanel.classList.toggle('active');
+        settingsPanel.classList.remove('active');
+        garagePanel.classList.remove('active');
+        achievementsPanel.classList.remove('active');
+        newsPanel.classList.remove('active');
+        recordDisplay.textContent = bestScore;
+    });
+    achievementsBtn.addEventListener('click', () => {
+        achievementsPanel.classList.toggle('active');
+        settingsPanel.classList.remove('active');
+        garagePanel.classList.remove('active');
+        recordsPanel.classList.remove('active');
+        newsPanel.classList.remove('active');
+        renderAchievements();
+    });
+    newsBtn.addEventListener('click', () => {
+        newsPanel.classList.toggle('active');
+        settingsPanel.classList.remove('active');
+        garagePanel.classList.remove('active');
+        recordsPanel.classList.remove('active');
+        achievementsPanel.classList.remove('active');
+        renderNews();
+    });
+    garageBackBtn.addEventListener('click', () => garagePanel.classList.remove('active'));
+    settingsBackBtn.addEventListener('click', () => settingsPanel.classList.remove('active'));
+    recordsBackBtn.addEventListener('click', () => recordsPanel.classList.remove('active'));
+    achievementsBackBtn.addEventListener('click', () => achievementsPanel.classList.remove('active'));
+    newsBackBtn.addEventListener('click', () => newsPanel.classList.remove('active'));
+
+    // --- ГАРАЖ ---
+    function renderGarage() {
+        let html = '';
+        CARS.forEach(car => {
+            const owned = ownedCars.includes(car.id);
+            const selected = selectedCar === car.id;
+            const abilityText = car.ability ? ` | ${car.abilityDesc}` : '';
+            html += `
+                <div class="car-item ${owned ? 'owned' : ''}">
+                    <div>
+                        <div class="name" style="color:${car.color}">${car.name}</div>
+                        <div class="ability">${car.desc}${abilityText}</div>
+                    </div>
+                    <div>
+                        ${owned ? 
+                            `<button class="btn-select" data-car="${car.id}">${selected ? '✅' : 'Выбрать'}</button>` :
+                            `<button class="btn-buy" data-car="${car.id}">${car.price} 🪙</button>`
+                        }
+                    </div>
+                </div>
+            `;
+        });
+        document.getElementById('garageList').innerHTML = html;
+
+        // Обработка кнопок
+        document.querySelectorAll('.btn-buy').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const carId = btn.dataset.car;
+                const car = CARS.find(c => c.id === carId);
+                if (coins >= car.price) {
+                    coins -= car.price;
+                    ownedCars.push(carId);
+                    localStorage.setItem('coins', coins);
+                    localStorage.setItem('ownedCars', JSON.stringify(ownedCars));
+                    balanceDisplay.textContent = coins;
+                    renderGarage();
+                    if (!achievements.firstCar) {
+                        achievements.firstCar = true;
+                        localStorage.setItem('achievements', JSON.stringify(achievements));
+                        setTimeout(() => alert('🏅 Достижение: Первая покупка!'), 500);
+                    }
+                } else {
+                    alert('Не хватает монет!');
+                }
+            });
+        });
+        document.querySelectorAll('.btn-select').forEach(btn => {
+            btn.addEventListener('click', () => {
+                selectedCar = btn.dataset.car;
+                localStorage.setItem('selectedCar', selectedCar);
+                renderGarage();
+            });
+        });
+    }
+
+    // --- ДОСТИЖЕНИЯ ---
+    const achievementData = [
+        { id: 'rookie', name: 'Новичок', desc: 'Проехать 10 м', icon: '🟢', target: 10 },
+        { id: 'master', name: 'Мастер', desc: 'Проехать 50 м', icon: '🔵', target: 50 },
+        { id: 'pro', name: 'Профи', desc: 'Проехать 100 м', icon: '🟣', target: 100 },
+        { id: 'legend', name: 'Легенда', desc: 'Проехать 500 м', icon: '🏆', target: 500 },
+        { id: 'nightRider', name: 'Ночной гонщик', desc: '100 м на ночной карте', icon: '🌙', target: 100 },
+        { id: 'firstCar', name: 'Первая покупка', desc: 'Купить машину в гараже', icon: '🏎️', target: 1 },
+        { id: 'rich', name: 'Богач', desc: 'Накопить 300 монет', icon: '💰', target: 300 }
+    ];
+
+    function renderAchievements() {
+        let html = '';
+        achievementData.forEach(a => {
+            const unlocked = achievements[a.id] || false;
+            html += `<div class="achievement-item ${unlocked ? 'unlocked' : ''}"><span class="icon">${unlocked ? '✅' : '🔒'}</span><div><div class="name">${a.icon} ${a.name}</div><div class="desc">${a.desc}</div></div></div>`;
+        });
+        achievementList.innerHTML = html;
+    }
+
+    function checkAchievements(score, map) {
+        if (coins >= 300 && !achievements.rich) {
+            achievements.rich = true;
+            localStorage.setItem('achievements', JSON.stringify(achievements));
+            setTimeout(() => alert('🏅 Достижение: Богач!'), 500);
+        }
+        achievementData.forEach(a => {
+            if (a.id === 'firstCar' || a.id === 'rich') return;
+            if (achievements[a.id]) return;
+            let unlocked = false;
+            if (a.id === 'nightRider' && map === 'night' && score >= a.target) unlocked = true;
+            else if (a.id !== 'nightRider' && score >= a.target) unlocked = true;
+            if (unlocked) {
+                achievements[a.id] = true;
+                localStorage.setItem('achievements', JSON.stringify(achievements));
+                setTimeout(() => alert('🏅 Достижение разблокировано: ' + a.name + '!'), 500);
+            }
+        });
+    }
+
+    // --- ЗАПУСК ИГРЫ ---
+    let gameRunning = false, gameLoopId = null, isPaused = false, score = 0, currentMap = 'day';
+    let abilityCooldown = 0;
+    let abilityReady = true;
+    let currentCarId = 'standard';
+
+    function startGame() {
+        initAudio();
+        currentCarId = selectedCar;
+        menu.style.display = 'none';
+        gameContainer.style.display = 'block';
+        document.getElementById('game-over').style.display = 'none';
+        document.getElementById('new-record').style.display = 'none';
+        pauseOverlay.style.display = 'none';
+        isPaused = false;
+        gameRunning = true;
+        currentMap = selectedMap;
+        abilityCooldown = 0;
+        abilityReady = true;
+        updateAbilityUI();
+        showReadySequence();
+    }
+
+    playBtn.addEventListener('click', startGame);
+
+    function showReadySequence() {
+        readyOverlay.style.display = 'flex';
+        const texts = ['ГОТОВ?', 'ВНИМАНИЕ!', 'GO!'];
+        let i = 0;
+        readyText.className = 'text';
+        readyText.textContent = texts[i];
+        const interval = setInterval(() => {
+            i++;
+            if (i >= texts.length) { clearInterval(interval); readyOverlay.style.display = 'none'; runGame(); return; }
+            readyText.textContent = texts[i];
+            if (i === 2) { readyText.className = 'text go'; playScore(); }
+        }, 700);
+    }
+
+    function updateAbilityUI() {
+        const car = CARS.find(c => c.id === currentCarId);
+        if (car && car.ability) {
+            abilityBtn.style.display = 'inline-block';
+            if (abilityReady) {
+                abilityBtn.textContent = '⚡';
+                abilityBtn.className = 'ability-btn ready';
+            } else {
+                const sec = Math.ceil(abilityCooldown / 60);
+                abilityBtn.textContent = `⏳${sec}s`;
+                abilityBtn.className = 'ability-btn cooldown';
+            }
+        } else {
+            abilityBtn.style.display = 'none';
+        }
+    }
+
+    function useAbility() {
+        if (!abilityReady) return;
+        const car = CARS.find(c => c.id === currentCarId);
+        if (!car || !car.ability) return;
+        abilityReady = false;
+        abilityCooldown = 0;
+        playAbility();
+        window._abilityTriggered = true;
+        window._abilityType = car.ability;
+        updateAbilityUI();
+    }
+
+    abilityBtn.addEventListener('click', useAbility);
+
+    // --- ИГРОВАЯ ЛОГИКА ---
+    function runGame() {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        score = 0;
+        document.getElementById('score').textContent = '0';
+
+        const mapColors = {
+            day: { bg1: '#1a2a3a', bg2: '#0a1a2a', road: '#333344', line: 'rgba(255,255,255,0.05)', side: 'rgba(255,255,255,0.02)' },
+            night: { bg1: '#0a0a1a', bg2: '#050510', road: '#1a1a2a', line: 'rgba(255,255,255,0.04)', side: 'rgba(255,255,255,0.01)' },
+            fog: { bg1: '#2a2a2a', bg2: '#1a1a1a', road: '#3a3a3a', line: 'rgba(255,255,255,0.03)', side: 'rgba(255,255,255,0.01)' },
+            winter: { bg1: '#2a3a4a', bg2: '#1a2a3a', road: '#4a5a5a', line: 'rgba(255,255,255,0.06)', side: 'rgba(255,255,255,0.03)' }
+        };
+        const colors = mapColors[currentMap] || mapColors.day;
+
+        const carData = CARS.find(c => c.id === currentCarId);
+        const playerColor = carData && carData.id !== 'standard' ? carData.color : carColor;
+        const playerW = carData && carData.id === 'tank' ? 50 : 40;
+        const playerH = carData && carData.id === 'tank' ? 70 : 60;
+
+        const player = { x: canvas.width/2, y: canvas.height-100, w: playerW, h: playerH, color: playerColor };
+        let obstacles = [];
+        let spawnTimer = 0;
+        let speed = 3;
+        let touchX = canvas.width/2;
+        let isTouching = false;
+        let gameOver = false;
+        let abilityActive = false;
+        let abilityTimer = 0;
+        let abilityType = null;
+        let abilityUsed = false;
+        let jumpActive = false;
+        let jumpTimer = 0;
+        let offroadActive = false;
+        let offroadTimer = 0;
+        let offroadDir = 0;
+
+        window._abilityTriggered = false;
+        window._abilityType = null;
+
+        function spawnObstacle() {
+            const w = 30 + Math.random()*40;
+            const h = 30 + Math.random()*40;
+            obstacles.push({ x: 30+Math.random()*(canvas.width-w-60), y: -h, w, h, speed: speed*(0.8+Math.random()*0.6), alive: true });
+        }
+
+        function update() {
+            if (gameOver || isPaused || !gameRunning) return;
+
+            if (window._abilityTriggered && !abilityActive && !gameOver) {
+                abilityActive = true;
+                abilityType = window._abilityType;
+                abilityTimer = 0;
+                abilityUsed = false;
+                window._abilityTriggered = false;
+                if (abilityType === 'turbo') {
+                    score += 20;
+                    document.getElementById('score').textContent = score;
+                    abilityActive = false;
+                    abilityReady = true;
+                    updateAbilityUI();
+                    playScore();
+                } else if (abilityType === 'jump') {
+                    jumpActive = true;
+                    jumpTimer = 15;
+                } else if (abilityType === 'offroad') {
+                    offroadActive = true;
+                    offroadTimer = 120;
+                    offroadDir = Math.random() > 0.5 ? 1 : -1;
+                } else if (abilityType === 'shell') {
+                    let target = null;
+                    let targetDist = Infinity;
+                    for (let o of obstacles) {
+                        if (!o.alive) continue;
+                        const d = Math.abs(o.x - player.x);
+                        if (d < targetDist && o.y < canvas.height) {
+                            targetDist = d;
+                            target = o;
+                        }
+                    }
+                    if (target) {
+                        target.alive = false;
+                        playCrash();
+                        setTimeout(() => playCrash(), 100);
+                    }
+                    abilityActive = false;
+                    abilityReady = true;
+                    updateAbilityUI();
+                }
+                return;
+            }
+
+            if (jumpActive) {
+                jumpTimer--;
+                if (jumpTimer <= 0) {
+                    jumpActive = false;
+                    abilityActive = false;
+                    abilityReady = true;
+                    updateAbilityUI();
+                }
+            }
+
+            if (offroadActive) {
+                offroadTimer--;
+                player.x += offroadDir * 5;
+                if (offroadTimer <= 0) {
+                    offroadActive = false;
+                    abilityActive = false;
+                    abilityReady = true;
+                    updateAbilityUI();
+                }
+            }
+
+            if (!abilityReady) {
+                abilityCooldown++;
+                const car = CARS.find(c => c.id === currentCarId);
+                let maxCooldown = 60;
+                if (car && car.ability === 'turbo') maxCooldown = 40 * 60;
+                else if (car && (car.ability === 'jump' || car.ability === 'offroad' || car.ability === 'shell')) maxCooldown = 30 * 60;
+                if (abilityCooldown >= maxCooldown) {
+                    abilityReady = true;
+                    abilityCooldown = 0;
+                }
+                updateAbilityUI();
+            }
+
+            if (isTouching) {
+                const diff = touchX - player.x;
+                if (Math.abs(diff) > 2) player.x += Math.sign(diff) * Math.min(Math.abs(diff)*0.2, 8);
+            }
+            player.x = Math.max(20, Math.min(canvas.width-20, player.x));
+
+            spawnTimer++;
+            const rate = Math.max(20, 60 - Math.floor(score/15));
+            if (spawnTimer > rate) {
+                spawnTimer = 0;
+                spawnObstacle();
+            }
+
+            for (let i=obstacles.length-1; i>=0; i--) {
+                const o = obstacles[i];
+                if (!o.alive) {
+                    if (o.y > canvas.height + 50) {
+                        obstacles.splice(i, 1);
+                    } else {
+                        o.y += o.speed;
+                        ctx.fillStyle = 'rgba(255,100,0,0.3)';
+                        ctx.beginPath();
+                        ctx.arc(o.x + o.w/2, o.y + o.h/2, 20, 0, Math.PI*2);
+                        ctx.fill();
+                    }
+                    continue;
+                }
+                o.y += o.speed;
+                if (o.y > canvas.height+50) {
+                    obstacles.splice(i,1);
+                    score++;
+                    document.getElementById('score').textContent = score;
+                    speed = 3 + Math.floor(score/25)*0.5;
+                    playScore();
+                    checkAchievements(score, currentMap);
+                    continue;
+                }
+                let collision = false;
+                if (jumpActive) {
+                } else if (offroadActive) {
+                } else {
+                    if (o.y+o.h > player.y-15 && o.y < player.y+player.h+15 && o.x+o.w > player.x-15 && o.x < player.x+player.w+15) {
+                        collision = true;
+                    }
+                }
+                if (collision) {
+                    gameOver = true; playCrash();
+                    const finalScore = score;
+                    document.getElementById('final-score').textContent = finalScore;
+                    const earned = finalScore;
+                    document.getElementById('earned-coins').textContent = earned;
+                    coins += earned;
+                    localStorage.setItem('coins', coins);
+                    let isNewRecord = false;
+                    if (finalScore > bestScore) {
+                        bestScore = finalScore;
+                        localStorage.setItem('bestScore', bestScore);
+                        coins += 50;
+                        localStorage.setItem('coins', coins);
+                        isNewRecord = true;
+                        document.getElementById('new-record').style.display = 'block';
+                    }
+                    document.getElementById('game-over').style.display = 'flex';
+                    balanceDisplay.textContent = coins;
+                    return;
+                }
+            }
+        }
+
+        function draw() {
+            ctx.clearRect(0,0,canvas.width,canvas.height);
+            const grad = ctx.createLinearGradient(0,0,0,canvas.height);
+            grad.addColorStop(0, colors.bg1);
+            grad.addColorStop(1, colors.bg2);
+            ctx.fillStyle = grad;
+            ctx.fillRect(0,0,canvas.width,canvas.height);
+
+            if (currentMap === 'night') {
+                ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                for (let i=0; i<50; i++) { const sx=(i*137+50)%canvas.width; const sy=(i*97+30)%(canvas.height*0.5); const size=1+(i%3); ctx.fillRect(sx,sy,size,size); }
+            }
+            if (currentMap === 'winter') {
+                ctx.fillStyle = 'rgba(255,255,255,0.03)';
+                for (let i=0; i<80; i++) { const sx=(i*173+Date.now()*0.01)%canvas.width; const sy=(i*109+Date.now()*0.02)%canvas.height; ctx.fillRect(sx,sy,2,2); }
+            }
+
+            ctx.fillStyle = colors.line;
+            for (let i=0; i<canvas.height; i+=40) ctx.fillRect(canvas.width/2-2, (i+Date.now()*0.08)%canvas.height-20, 4, 20);
+            ctx.fillStyle = colors.side;
+            ctx.fillRect(20,0,2,canvas.height);
+            ctx.fillRect(canvas.width-22,0,2,canvas.height);
+
+            for (let o of obstacles) {
+                if (!o.alive) {
+                    ctx.fillStyle = 'rgba(255,100,0,0.2)';
+                    ctx.beginPath();
+                    ctx.arc(o.x + o.w/2, o.y + o.h/2, 25, 0, Math.PI*2);
+                    ctx.fill();
+                    continue;
+                }
+                ctx.shadowColor = 'rgba(255,0,0,0.2)';
+                ctx.shadowBlur = 20;
+                ctx.fillStyle = '#e74c3c';
+                ctx.fillRect(o.x,o.y,o.w,o.h);
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = 'rgba(255,255,255,0.1)';
+                ctx.fillRect(o.x+4,o.y+4,o.w*0.3,o.h*0.3);
+                ctx.fillStyle = 'rgba(255,200,50,0.3)';
+                ctx.fillRect(o.x+4,o.y+o.h-4,6,4);
+                ctx.fillRect(o.x+o.w-10,o.y+o.h-4,6,4);
+            }
+
+            ctx.shadowColor = player.color;
+            ctx.shadowBlur = 25;
+            if (jumpActive) {
+                ctx.shadowBlur = 40;
+                ctx.shadowColor = '#ffd700';
+                ctx.fillStyle = player.color;
+                ctx.fillRect(player.x-player.w/2, player.y-player.h/2 - 20, player.w, player.h);
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = 'rgba(255,215,0,0.1)';
+                ctx.beginPath();
+                ctx.arc(player.x, player.y + 20, 30, 0, Math.PI*2);
+                ctx.fill();
+            } else if (offroadActive) {
+                ctx.shadowBlur = 40;
+                ctx.shadowColor = '#4caf50';
+                ctx.fillStyle = player.color;
+                ctx.fillRect(player.x-player.w/2, player.y-player.h/2, player.w, player.h);
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = 'rgba(76,175,80,0.1)';
+                ctx.fillRect(player.x - 30, player.y - 10, 60, 20);
+            } else {
+                ctx.fillStyle = player.color;
+                ctx.fillRect(player.x-player.w/2, player.y-player.h/2, player.w, player.h);
+            }
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = 'rgba(255,255,255,0.15)';
+            ctx.fillRect(player.x-12, player.y-player.h/2+6, 8, 20);
+            ctx.fillRect(player.x+4, player.y-player.h/2+6, 8, 20);
+            ctx.fillStyle = 'rgba(100,200,255,0.15)';
+            ctx.fillRect(player.x-player.w/2+4, player.y-player.h/2-4, player.w-8, 6);
+            ctx.fillStyle = 'rgba(255,200,50,0.6)';
+            ctx.shadowColor = 'rgba(255,200,50,0.3)';
+            ctx.shadowBlur = 15;
+            ctx.fillRect(player.x-12, player.y-player.h/2-2, 6, 4);
+            ctx.fillRect(player.x+6, player.y-player.h/2-2, 6, 4);
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = 'rgba(255,255,255,0.03)';
+            ctx.font = '80px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(score, canvas.width/2, 120);
+            ctx.fillStyle = 'rgba(255,255,255,0.05)';
+            ctx.font = '16px Arial';
+            ctx.fillText('МЕТРОВ', canvas.width/2, 150);
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+            update();
+            draw();
+            if (!gameOver) { gameLoopId = requestAnimationFrame(gameLoop); }
+            else { gameLoopId = requestAnimationFrame(gameLoop); }
+        }
+
+        const canvasEl = canvas;
+        canvasEl.addEventListener('touchstart', (e) => {
+            e.preventDefault(); initAudio(); playEngine(); isTouching = true;
+            const rect = canvasEl.getBoundingClientRect();
+            touchX = (e.touches[0].clientX - rect.left) * (canvas.width / rect.width);
+        });
+        canvasEl.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            const rect = canvasEl.getBoundingClientRect();
+            touchX = (e.touches[0].clientX - rect.left) * (canvas.width / rect.width);
+        });
+        canvasEl.addEventListener('touchend', (e) => { e.preventDefault(); isTouching = false; });
+        canvasEl.addEventListener('mousemove', (e) => {
+            if (!isTouching) {
+                const rect = canvasEl.getBoundingClientRect();
+                const x = (e.clientX - rect.left) * (canvas.width / rect.width);
+                const diff = x - player.x;
+                if (Math.abs(diff) > 2) player.x += Math.sign(diff) * Math.min(Math.abs(diff)*0.2, 8);
+            }
+        });
+        canvasEl.addEventListener('click', () => { initAudio(); playEngine(); isTouching = true; setTimeout(() => isTouching = false, 100); });
+
+        pauseBtn.addEventListener('click', () => {
+            if (!gameOver) { isPaused = !isPaused; pauseOverlay.style.display = isPaused ? 'flex' : 'none'; }
+        });
+        resumeBtn.addEventListener('click', () => { isPaused = false; pauseOverlay.style.display = 'none'; });
+        pauseMenuBtn.addEventListener('click', () => {
+            gameRunning = false; isPaused = false; pauseOverlay.style.display = 'none';
+            if (gameLoopId) cancelAnimationFrame(gameLoopId);
+            gameContainer.style.display = 'none'; menu.style.display = 'block';
+            document.getElementById('game-over').style.display = 'none';
+        });
+
+        gameOver = false;
+        gameLoop();
+    }
+
+    restartBtn.addEventListener('click', () => {
+        document.getElementById('game-over').style.display = 'none';
+        document.getElementById('new-record').style.display = 'none';
+        runGame();
+    });
+    document.getElementById('gameOverMenuBtn').addEventListener('click', () => {
+        gameRunning = false; if (gameLoopId) cancelAnimationFrame(gameLoopId);
+        gameContainer.style.display = 'none'; menu.style.display = 'block';
+        document.getElementById('game-over').style.display = 'none';
+    });
+
+    window.addEventListener('resize', () => {
+        if (gameContainer.style.display === 'block') {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+    });
+
+    renderGarage();
+    renderAchievements();
+    renderNews();
+
+    console.log('🏁 SPEED RUSH v1.4.1 — ПОЛНАЯ ВЕРСИЯ');
+    console.log('🚗 5 машин с уникальными способностями!');
+    console.log('💰 Зарабатывай монеты и покупай новые тачки!');
+    </script>
+</body>
+</html>
